@@ -1,0 +1,27 @@
+{
+  "name": "antler-monorepo",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm build && concurrently \"pnpm --filter @antler/core dev\" \"pnpm --filter @antler/react dev\" \"pnpm --filter playground dev\"",
+    "dev:playground": "pnpm --filter playground dev",
+    "test": "pnpm -r test",
+    "test:core": "pnpm --filter @antler/core test",
+    "test:react": "pnpm --filter @antler/react test",
+    "test:watch": "pnpm -r test -- --watch",
+    "test:coverage": "pnpm -r test -- --coverage",
+    "build": "pnpm -r build",
+    "build:playground": "pnpm build && pnpm --filter playground build",
+    "lint": "eslint . --ext .ts,.tsx,.js,.jsx --max-warnings 0",
+    "lint:fix": "eslint . --ext .ts,.tsx,.js,.jsx --fix",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
+    "typecheck": "pnpm -r exec tsc --noEmit"
+  },
+  "devDependencies": {
+    "@vitest/ui": "^4.0.16",
+    "concurrently": "^8.0.0",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.7.4",
+    "vitest": "^4.0.16"
+  }
+}

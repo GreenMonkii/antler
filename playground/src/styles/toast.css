@@ -1,0 +1,71 @@
+/* Sonner Toast Customization */
+.sonner-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  background: var(--color-bg-primary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: 2px;
+  color: var(--color-text-primary);
+  font-family:
+    "Geist Mono",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  font-size: 0.875rem;
+  padding: 1rem;
+  box-shadow: none;
+}
+
+.sonner-toast [data-title] {
+  color: var(--color-text-primary);
+  font-weight: 500;
+}
+
+.sonner-toast [data-description] {
+  color: var(--color-text-secondary);
+}
+
+.sonner-toast [data-icon] {
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  height: 1.3125rem;
+}
+
+.sonner-toast [data-content] {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.sonner-toast [data-button] {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: 2px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 0.375rem 0.75rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.sonner-toast [data-button]:hover {
+  background: var(--color-border-primary);
+}
+
+.sonner-toast [data-close-button] {
+  background: transparent;
+  border: none;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.sonner-toast [data-close-button]:hover {
+  color: var(--color-text-primary);
+}

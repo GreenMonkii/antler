@@ -1,0 +1,95 @@
+.app {
+  min-height: 100vh;
+  background: var(--color-bg-secondary);
+}
+
+.header {
+  background: var(--color-bg-primary);
+  border-bottom: 1px solid var(--color-border-primary);
+  padding: 1.5rem 2rem;
+}
+
+.header h1 {
+  margin: 0 0 0.25rem 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.header p {
+  margin: 0;
+  color: var(--color-text-tertiary);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.container {
+  display: flex;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+  gap: 2rem;
+}
+
+.sidebar {
+  flex: 0 0 240px;
+  background: var(--color-bg-primary);
+  padding: 1rem;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 4px;
+  height: fit-content;
+  position: sticky;
+  top: 2rem;
+}
+
+.sidebar h2 {
+  margin: 0 0 0.75rem 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar li {
+  margin-bottom: 0.25rem;
+}
+
+.sidebar button {
+  width: 100%;
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  background: transparent;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.sidebar button:hover {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+}
+
+.sidebar button.active {
+  background: var(--color-text-primary);
+  color: var(--color-bg-primary);
+  font-weight: 500;
+}
+
+.main {
+  flex: 1;
+  background: var(--color-bg-primary);
+  padding: 2rem;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 4px;
+}

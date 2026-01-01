@@ -1,0 +1,68 @@
+import BasicForm from "@/examples/01-basic-form";
+import ValidationZod from "@/examples/02-validation-zod";
+import NestedFields from "@/examples/03-nested-fields";
+import ArrayFields from "@/examples/04-array-fields";
+import Performance from "@/examples/05-performance";
+import FieldComponent from "@/examples/06-field-component";
+import AsyncValidation from "@/examples/07-async-validation";
+import "@/styles/app.css";
+import { useState } from "react";
+import { Toaster } from "sonner";
+
+type ExampleKey = "basic" | "zod" | "nested" | "array" | "performance" | "field" | "async";
+
+const examples = {
+  basic: { title: "01. Basic Form", component: BasicForm },
+  zod: { title: "02. Zod Validation", component: ValidationZod },
+  nested: { title: "03. Nested Fields", component: NestedFields },
+  array: { title: "04. Array Fields", component: ArrayFields },
+  performance: { title: "05. Performance Demo", component: Performance },
+  field: { title: "06. Field Component", component: FieldComponent },
+  async: { title: "07. Async Validation", component: AsyncValidation },
+};
+
+function App() {
+  const [activeExample, setActiveExample] = useState<ExampleKey>("basic");
+
+  const ActiveComponent = examples[activeExample].component;
+
+  return (
+    <div className="app">
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          unstyled: true,
+          classNames: { toast: "sonner-toast" },
+        }}
+      />
+      <header className="header">
+        <h1>Antler Playground</h1>
+        <p>Headless, framework-agnostic form engine</p>
+      </header>
+
+      <div className="container">
+        <nav className="sidebar">
+          <h2>Examples</h2>
+          <ul>
+            {Object.entries(examples).map(([key, { title }]) => (
+              <li key={key}>
+                <button
+                  className={activeExample === key ? "active" : ""}
+                  onClick={() => setActiveExample(key as ExampleKey)}
+                >
+                  {title}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <main className="main">
+          <ActiveComponent />
+        </main>
+      </div>
+    </div>
+  );
+}
+
+export default App;
