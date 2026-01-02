@@ -3,7 +3,7 @@ import { AntlerRoot, useField, useForm } from "@antler/react";
 import { toast } from "sonner";
 
 function LoginForm() {
-  const { submit } = useForm();
+  const { submit, touchAll } = useForm();
   const email = useField("email");
   const password = useField("password");
 
@@ -14,8 +14,7 @@ function LoginForm() {
       toast.success("Form submitted successfully!");
     } catch {
       // Mark all fields as touched to show validation errors
-      email.helpers.setTouched(true);
-      password.helpers.setTouched(true);
+      touchAll();
     }
   };
 

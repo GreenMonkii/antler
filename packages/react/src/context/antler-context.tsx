@@ -8,12 +8,25 @@ interface AntlerContextValue<TValues = any> {
 const AntlerContext = createContext<AntlerContextValue | null>(null);
 
 interface AntlerRootProps<TValues = any> {
-  config: FormStoreConfig<TValues>;
+  store?: FormStore<TValues>;
+  config?: FormStoreConfig<TValues>;
   children: ReactNode;
 }
 
-export function AntlerRoot<TValues = any>({ config, children }: AntlerRootProps<TValues>) {
-  const store = useMemo(() => new FormStore(config), []);
+export function AntlerRoot<TValues = any>({
+  store: providedStore,
+  config,
+  children,
+}: AntlerRootProps<TValues>) {
+  const store = useMemo(() => {
+    if (providedStore) {
+      return providedStore;
+    }
+    if (config) {
+      return new FormStore(config);
+    }
+    throw new Error("AntlerRoot requires either a 'store' or 'config' prop");
+  }, [providedStore, config]);
 
   const value = useMemo(() => ({ store }), [store]);
 

@@ -16,7 +16,7 @@ const registrationSchema = z
   });
 
 function RegistrationForm() {
-  const { submit } = useForm();
+  const { submit, touchAll } = useForm();
   const username = useField("username");
   const email = useField("email");
   const password = useField("password");
@@ -29,10 +29,7 @@ function RegistrationForm() {
       toast.success("Registration successful!");
     } catch {
       // Mark all fields as touched to show validation errors
-      username.helpers.setTouched(true);
-      email.helpers.setTouched(true);
-      password.helpers.setTouched(true);
-      confirmPassword.helpers.setTouched(true);
+      touchAll();
     }
   };
 
@@ -109,6 +106,8 @@ export default function ValidationZodExample() {
               return {};
             }
           },
+          validateOnChange: true,
+          validateOnBlur: true,
           onSubmit: async (values) => {
             console.log("Registration submitted:", values);
             await new Promise((resolve) => setTimeout(resolve, 500));

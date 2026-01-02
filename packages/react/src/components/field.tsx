@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useRef } from "react";
 import { FieldHelpers, FieldState, useField } from "../hooks/use-field";
+import { useAntlerContext } from "../context/antler-context";
 
 export interface FieldRenderProps<TValue = any> {
   field: FieldState<TValue>;
@@ -34,13 +35,26 @@ export function Field<TValue = any>({ name, children }: FieldProps<TValue>) {
     }
   };
 
+  const { store } = useAntlerContext();
+  const config = (store as any).config;
+
   const handleChange = (e: any) => {
     const value = e.target ? e.target.value : e;
     helpers.setValue(value);
+
+    // Validate on change if enabled
+    if (config.validateOnChange) {
+      store.validateField(name);
+    }
   };
 
   const handleBlur = () => {
     helpers.setTouched(true);
+
+    // Validate on blur if enabled
+    if (config.validateOnBlur) {
+      store.validateField(name);
+    }
   };
 
   const inputProps = {

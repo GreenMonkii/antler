@@ -11,7 +11,7 @@ const checkUsernameAvailability = async (username: string): Promise<boolean> => 
 };
 
 function SignupForm() {
-  const { submit } = useForm();
+  const { submit, touchAll } = useForm();
   const username = useField("username");
   const email = useField("email");
   const [isCheckingUsername, setIsCheckingUsername] = useState(false);
@@ -31,6 +31,7 @@ function SignupForm() {
         setUsernameAvailable(available);
         if (!available) {
           username.helpers.setError("Username is already taken");
+          username.helpers.setTouched(true);
         } else {
           username.helpers.setError(undefined);
         }
@@ -53,8 +54,7 @@ function SignupForm() {
       toast.success("Account created!");
     } catch {
       // Mark all fields as touched to show validation errors
-      username.helpers.setTouched(true);
-      email.helpers.setTouched(true);
+      touchAll();
     }
   };
 

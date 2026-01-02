@@ -3,7 +3,7 @@ import "@/styles/form.css";
 import { toast } from "sonner";
 
 function ProfileForm() {
-  const { submit, store } = useForm();
+  const { submit, store, touchAll } = useForm();
   const firstName = useField("user.profile.firstName");
   const lastName = useField("user.profile.lastName");
   const bio = useField("user.profile.bio");
@@ -18,12 +18,7 @@ function ProfileForm() {
       toast.success("Profile saved!");
     } catch {
       // Mark all fields as touched to show validation errors
-      firstName.helpers.setTouched(true);
-      lastName.helpers.setTouched(true);
-      bio.helpers.setTouched(true);
-      street.helpers.setTouched(true);
-      city.helpers.setTouched(true);
-      zipCode.helpers.setTouched(true);
+      touchAll();
     }
   };
 

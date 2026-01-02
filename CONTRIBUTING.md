@@ -16,7 +16,7 @@ Thank you for considering contributing to Antler! We welcome contributions from 
 2. Clone your fork locally:
 
    ```bash
-   git clone https://github.com/YOUR_USERNAME/antler.git
+   git clone https://github.com/GreenMonkii/antler.git
    cd antler
    ```
 
@@ -225,4 +225,4 @@ Before submitting, ensure:
 - Focus on constructive feedback
 - Help others learn and grow
 
-Thank you for contributing to Antler! 🦌
+Thank you for contributing to Antler!

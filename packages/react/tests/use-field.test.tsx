@@ -3,16 +3,17 @@ import { render } from "@testing-library/react";
 import { renderHook, act } from "@testing-library/react";
 import { AntlerRoot } from "../src/context/antler-context";
 import { useField } from "../src/hooks/use-field";
-import { ReactNode } from "react";
+import { ReactNode, useMemo } from "react";
 
 interface WrapperProps {
   children: ReactNode;
 }
 
 const createWrapper = <T extends Record<string, unknown>>(initialValues: T) => {
-  return ({ children }: WrapperProps) => (
-    <AntlerRoot config={{ initialValues }}>{children}</AntlerRoot>
-  );
+  return ({ children }: WrapperProps) => {
+    const config = useMemo(() => ({ initialValues }), [initialValues]);
+    return <AntlerRoot config={config}>{children}</AntlerRoot>;
+  };
 };
 
 describe("useField", () => {

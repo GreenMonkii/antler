@@ -63,3 +63,6 @@ Desktop.ini
 
 # Typescript
 *.tsbuildinfo.tmp
+
+# Temporary
+TECHNICAL_ANALYSIS.md

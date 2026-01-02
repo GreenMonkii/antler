@@ -3,7 +3,7 @@ import { AntlerRoot, Field, useForm } from "@antler/react";
 import { toast } from "sonner";
 
 function ContactForm() {
-  const { submit } = useForm();
+  const { submit, touchAll } = useForm();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -11,7 +11,7 @@ function ContactForm() {
       await submit();
       toast.success("Message sent!");
     } catch {
-      toast.error("Validation failed");
+      touchAll();
     }
   };
 
@@ -21,7 +21,12 @@ function ContactForm() {
         {({ field, inputProps }) => (
           <div className="form-group">
             <label htmlFor="name">Name</label>
-            <input id="name" type="text" {...inputProps} />
+            <input
+              id="name"
+              type="text"
+              {...inputProps}
+              className={field.error && field.touched ? "error" : ""}
+            />
             {field.error && field.touched && <span className="error-message">{field.error}</span>}
           </div>
         )}
@@ -37,6 +42,7 @@ function ContactForm() {
               value={field.value || ""}
               onChange={(e) => helpers.setValue(e.target.value)}
               onBlur={() => helpers.setTouched(true)}
+              className={field.error && field.touched ? "error" : ""}
             />
             {field.error && field.touched && <span className="error-message">{field.error}</span>}
           </div>
@@ -44,15 +50,20 @@ function ContactForm() {
       </Field>
 
       <Field name="subject">
-        {({ inputProps }) => (
+        {({ field, inputProps }) => (
           <div className="form-group">
             <label htmlFor="subject">Subject</label>
-            <select id="subject" {...inputProps}>
+            <select
+              id="subject"
+              {...inputProps}
+              className={field.error && field.touched ? "error" : ""}
+            >
               <option value="">Select a subject</option>
               <option value="general">General Inquiry</option>
               <option value="support">Support</option>
               <option value="feedback">Feedback</option>
             </select>
+            {field.error && field.touched && <span className="error-message">{field.error}</span>}
           </div>
         )}
       </Field>
@@ -67,6 +78,7 @@ function ContactForm() {
               value={field.value || ""}
               onChange={(e) => helpers.setValue(e.target.value)}
               onBlur={() => helpers.setTouched(true)}
+              className={field.error && field.touched ? "error" : ""}
             />
             {field.error && field.touched && <span className="error-message">{field.error}</span>}
           </div>
@@ -129,6 +141,8 @@ export default function FieldComponentExample() {
 
             return errors;
           },
+          validateOnChange: true,
+          validateOnBlur: true,
           onSubmit: async (values) => {
             console.log("Contact form submitted:", values);
             await new Promise((resolve) => setTimeout(resolve, 500));

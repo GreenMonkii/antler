@@ -1,10 +1,13 @@
-import { useSyncExternalStore, useCallback, useMemo, useRef } from "react";
+import { TouchedMetadata } from "@antler/core";
+import { useCallback, useMemo, useRef, useSyncExternalStore } from "react";
 import { useAntlerContext } from "../context/antler-context";
 
 export interface FieldState<TValue = any> {
   value: TValue;
   error: string | undefined;
   touched: boolean;
+  dirty: boolean;
+  touchedMetadata: TouchedMetadata;
 }
 
 export interface FieldHelpers {
@@ -16,6 +19,15 @@ export interface FieldHelpers {
 export interface UseFieldReturn<TValue = any> {
   field: FieldState<TValue>;
   helpers: FieldHelpers;
+}
+
+function areMetadataEqual(a: TouchedMetadata, b: TouchedMetadata): boolean {
+  return (
+    a.touched === b.touched &&
+    a.touchedAt === b.touchedAt &&
+    a.touchType === b.touchType &&
+    a.changedAt === b.changedAt
+  );
 }
 
 export function useField<TValue = any>(name: string): UseFieldReturn<TValue> {
@@ -34,13 +46,22 @@ export function useField<TValue = any>(name: string): UseFieldReturn<TValue> {
     const value = store.getValue(name) as TValue;
     const error = store.getError(name);
     const touched = store.getTouched(name);
+    const dirty = store.isDirty(name);
+    const touchedMetadata = store.getTouchedMetadata(name);
 
     const prev = snapshotRef.current;
-    if (prev && prev.value === value && prev.error === error && prev.touched === touched) {
+    if (
+      prev &&
+      prev.value === value &&
+      prev.error === error &&
+      prev.touched === touched &&
+      prev.dirty === dirty &&
+      areMetadataEqual(prev.touchedMetadata, touchedMetadata)
+    ) {
       return prev;
     }
 
-    const snapshot = { value, error, touched };
+    const snapshot: FieldState<TValue> = { value, error, touched, dirty, touchedMetadata };
     snapshotRef.current = snapshot;
     return snapshot;
   }, [store, name]);
