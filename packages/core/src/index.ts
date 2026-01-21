@@ -43,3 +43,6 @@ export {
 } from "./utils/array-helpers";
 
 export { SubscriptionManager } from "./utils/subscription";
+
+export { Logger, globalLogger } from "./utils/logger";
+export type { LogLevel, LogEntry } from "./utils/logger";

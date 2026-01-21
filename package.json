@@ -2,6 +2,7 @@
   "name": "antler-monorepo",
   "private": true,
   "scripts": {
+    "link": "pnpm install && pnpm build",
     "dev": "pnpm build && concurrently \"pnpm --filter @antler/core dev\" \"pnpm --filter @antler/react dev\" \"pnpm --filter playground dev\"",
     "dev:playground": "pnpm --filter playground dev",
     "test": "pnpm -r test",
@@ -19,9 +20,10 @@
   },
   "devDependencies": {
     "@vitest/ui": "^4.0.16",
-    "concurrently": "^8.0.0",
+    "concurrently": "^9.2.1",
     "eslint-config-prettier": "^10.1.8",
     "prettier": "^3.7.4",
+    "tsup": "^8.5.1",
     "vitest": "^4.0.16"
   }
 }

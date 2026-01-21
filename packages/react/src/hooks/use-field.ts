@@ -1,4 +1,3 @@
-import { TouchedMetadata } from "@antler/core";
 import { useCallback, useMemo, useRef, useSyncExternalStore } from "react";
 import { useAntlerContext } from "../context/antler-context";
 
@@ -7,27 +6,31 @@ export interface FieldState<TValue = any> {
   error: string | undefined;
   touched: boolean;
   dirty: boolean;
-  touchedMetadata: TouchedMetadata;
+  touchedAt?: number;
+  touchType?: "blur" | "change";
+  changedAt?: number;
 }
 
 export interface FieldHelpers {
   setValue: (value: any) => void;
   setError: (error: string | undefined) => void;
-  setTouched: (touched: boolean) => void;
+  setTouched: (touched: boolean, touchType?: "blur" | "change") => void;
+  handleBlur: () => void;
+  handleChange: (value: any) => void;
+}
+
+export interface InputProps {
+  value: any;
+  onChange: (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => void;
+  onBlur: () => void;
 }
 
 export interface UseFieldReturn<TValue = any> {
   field: FieldState<TValue>;
   helpers: FieldHelpers;
-}
-
-function areMetadataEqual(a: TouchedMetadata, b: TouchedMetadata): boolean {
-  return (
-    a.touched === b.touched &&
-    a.touchedAt === b.touchedAt &&
-    a.touchType === b.touchType &&
-    a.changedAt === b.changedAt
-  );
+  inputProps: InputProps;
 }
 
 export function useField<TValue = any>(name: string): UseFieldReturn<TValue> {
@@ -47,7 +50,7 @@ export function useField<TValue = any>(name: string): UseFieldReturn<TValue> {
     const error = store.getError(name);
     const touched = store.getTouched(name);
     const dirty = store.isDirty(name);
-    const touchedMetadata = store.getTouchedMetadata(name);
+    const metadata = store.getTouchedMetadata(name);
 
     const prev = snapshotRef.current;
     if (
@@ -56,12 +59,22 @@ export function useField<TValue = any>(name: string): UseFieldReturn<TValue> {
       prev.error === error &&
       prev.touched === touched &&
       prev.dirty === dirty &&
-      areMetadataEqual(prev.touchedMetadata, touchedMetadata)
+      prev.touchedAt === metadata.touchedAt &&
+      prev.touchType === metadata.touchType &&
+      prev.changedAt === metadata.changedAt
     ) {
       return prev;
     }
 
-    const snapshot: FieldState<TValue> = { value, error, touched, dirty, touchedMetadata };
+    const snapshot: FieldState<TValue> = {
+      value,
+      error,
+      touched,
+      dirty,
+      touchedAt: metadata.touchedAt,
+      touchType: metadata.touchType,
+      changedAt: metadata.changedAt,
+    };
     snapshotRef.current = snapshot;
     return snapshot;
   }, [store, name]);
@@ -72,10 +85,26 @@ export function useField<TValue = any>(name: string): UseFieldReturn<TValue> {
     () => ({
       setValue: (value: any) => store.setValue(name, value),
       setError: (error: string | undefined) => store.setError(name, error),
-      setTouched: (touched: boolean) => store.setTouched(name, touched),
+      setTouched: (touched: boolean, touchType?: "blur" | "change") =>
+        store.setTouched(name, touched, touchType),
+      handleBlur: () => store.setTouched(name, true, "blur"),
+      handleChange: (value: any) => store.setValue(name, value),
     }),
     [store, name]
   );
 
-  return { field, helpers };
+  const inputProps = useMemo<InputProps>(
+    () => ({
+      value: field.value ?? "",
+      onChange: (
+        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+      ) => {
+        helpers.handleChange(e.target.value);
+      },
+      onBlur: helpers.handleBlur,
+    }),
+    [field.value, helpers]
+  );
+
+  return { field, helpers, inputProps };
 }

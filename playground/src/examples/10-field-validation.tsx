@@ -1,5 +1,5 @@
 import "@/styles/form.css";
-import { AntlerRoot, useField, useForm, useFieldValidators } from "@antler/react";
+import { AntlerRoot, useField, useFieldValidators, useForm } from "@antler/react";
 import { useState } from "react";
 
 interface FormData {
@@ -51,7 +51,8 @@ function FieldValidationForm() {
       validate: async (value: string) => {
         if (!value) return "Username is required";
         if (value.length < 3) return "Username must be at least 3 characters";
-        if (!/^[a-zA-Z0-9_-]+$/.test(value)) return "Username can only contain letters, numbers, hyphens, and underscores";
+        if (!/^[a-zA-Z0-9_-]+$/.test(value))
+          return "Username can only contain letters, numbers, hyphens, and underscores";
 
         // Simulate async validation (checking if username is taken)
         await new Promise((resolve) => setTimeout(resolve, 500));
@@ -78,7 +79,7 @@ function FieldValidationForm() {
       await submit();
       setIsSubmitted(true);
       setTimeout(() => setIsSubmitted(false), 3000);
-    } catch (err) {
+    } catch {
       // Form validation failed
     }
   };
@@ -88,8 +89,8 @@ function FieldValidationForm() {
       <div className="info-box">
         <p>
           <strong>Field-Level Validation:</strong> Each field validates independently with
-          <code>validateOnChange</code> and <code>validateOnBlur</code> triggers. Debouncing prevents
-          excessive validation calls.
+          <code>validateOnChange</code> and <code>validateOnBlur</code> triggers. Debouncing
+          prevents excessive validation calls.
         </p>
       </div>
 

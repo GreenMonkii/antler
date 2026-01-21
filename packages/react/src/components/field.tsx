@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useRef } from "react";
-import { FieldHelpers, FieldState, useField } from "../hooks/use-field";
 import { useAntlerContext } from "../context/antler-context";
+import { FieldHelpers, FieldState, useField } from "../hooks/use-field";
 
 export interface FieldRenderProps<TValue = any> {
   field: FieldState<TValue>;
@@ -49,7 +49,7 @@ export function Field<TValue = any>({ name, children }: FieldProps<TValue>) {
   };
 
   const handleBlur = () => {
-    helpers.setTouched(true);
+    helpers.setTouched(true, "blur");
 
     // Validate on blur if enabled
     if (config.validateOnBlur) {

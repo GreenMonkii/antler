@@ -10,6 +10,7 @@ import {
   Subscription,
 } from "../store/types";
 import { getByPath, matchesPath } from "./path";
+import { globalLogger } from "./logger";
 
 export class SubscriptionManager<TValues = any> {
   private globalListeners: Set<StateListener<TValues>> = new Set();
@@ -48,7 +49,14 @@ export class SubscriptionManager<TValues = any> {
 
   notify(state: FormState<TValues>, changedPaths?: string[]): void {
     this.globalListeners.forEach((listener) => {
-      listener(state);
+      try {
+        listener(state);
+      } catch (error) {
+        // Log error but don't crash the form
+        globalLogger.error("Error in global subscription listener", {
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
     });
 
     if (!changedPaths) {
@@ -67,7 +75,15 @@ export class SubscriptionManager<TValues = any> {
 
         if (!this.deepEqual(currentValue, previousValue)) {
           this.previousValues.set(path, this.cloneValue(currentValue));
-          listener(state, path);
+          try {
+            listener(state, path);
+          } catch (error) {
+            // Log error but don't crash the form
+            globalLogger.error("Error in path subscription listener", {
+              path,
+              error: error instanceof Error ? error.message : String(error),
+            });
+          }
         }
       }
     }
@@ -81,7 +97,15 @@ export class SubscriptionManager<TValues = any> {
 
       if (!this.deepEqual(currentValue, previousValue)) {
         this.previousValues.set(path, this.cloneValue(currentValue));
-        listener(state, path);
+        try {
+          listener(state, path);
+        } catch (error) {
+          // Log error but don't crash the form
+          globalLogger.error("Error in path subscription listener", {
+            path,
+            error: error instanceof Error ? error.message : String(error),
+          });
+        }
       }
     }
   }

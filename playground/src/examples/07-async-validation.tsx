@@ -11,7 +11,7 @@ const checkUsernameAvailability = async (username: string): Promise<boolean> => 
 };
 
 function SignupForm() {
-  const { submit, touchAll } = useForm();
+  const { submit } = useForm();
   const username = useField("username");
   const email = useField("email");
   const [isCheckingUsername, setIsCheckingUsername] = useState(false);
@@ -53,8 +53,7 @@ function SignupForm() {
       await submit();
       toast.success("Account created!");
     } catch {
-      // Mark all fields as touched to show validation errors
-      touchAll();
+      // Errors are automatically displayed - all fields touched on failed validation
     }
   };
 
@@ -72,9 +71,7 @@ function SignupForm() {
         <input
           id="username"
           type="text"
-          value={username.field.value || ""}
-          onChange={(e) => username.helpers.setValue(e.target.value)}
-          onBlur={() => username.helpers.setTouched(true)}
+          {...username.inputProps}
           className={
             username.field.error && username.field.touched
               ? "error"
@@ -97,9 +94,7 @@ function SignupForm() {
         <input
           id="email"
           type="email"
-          value={email.field.value || ""}
-          onChange={(e) => email.helpers.setValue(e.target.value)}
-          onBlur={() => email.helpers.setTouched(true)}
+          {...email.inputProps}
           className={email.field.error && email.field.touched ? "error" : ""}
         />
         {email.field.error && email.field.touched && (

@@ -3,7 +3,7 @@ import { AntlerRoot, Field, useForm } from "@antler/react";
 import { toast } from "sonner";
 
 function ContactForm() {
-  const { submit, touchAll } = useForm();
+  const { submit } = useForm();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -11,7 +11,7 @@ function ContactForm() {
       await submit();
       toast.success("Message sent!");
     } catch {
-      touchAll();
+      // Errors are automatically displayed - all fields touched on failed validation
     }
   };
 
@@ -33,15 +33,13 @@ function ContactForm() {
       </Field>
 
       <Field name="email">
-        {({ field, helpers }) => (
+        {({ field, inputProps }) => (
           <div className="form-group">
             <label htmlFor="email">Email</label>
             <input
               id="email"
               type="email"
-              value={field.value || ""}
-              onChange={(e) => helpers.setValue(e.target.value)}
-              onBlur={() => helpers.setTouched(true)}
+              {...inputProps}
               className={field.error && field.touched ? "error" : ""}
             />
             {field.error && field.touched && <span className="error-message">{field.error}</span>}
@@ -69,15 +67,13 @@ function ContactForm() {
       </Field>
 
       <Field name="message">
-        {({ field, helpers }) => (
+        {({ field, inputProps }) => (
           <div className="form-group">
             <label htmlFor="message">Message</label>
             <textarea
               id="message"
               rows={5}
-              value={field.value || ""}
-              onChange={(e) => helpers.setValue(e.target.value)}
-              onBlur={() => helpers.setTouched(true)}
+              {...inputProps}
               className={field.error && field.touched ? "error" : ""}
             />
             {field.error && field.touched && <span className="error-message">{field.error}</span>}

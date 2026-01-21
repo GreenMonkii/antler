@@ -3,7 +3,7 @@ import { AntlerRoot, useField, useForm } from "@antler/react";
 import { toast } from "sonner";
 
 function LoginForm() {
-  const { submit, touchAll } = useForm();
+  const { submit } = useForm();
   const email = useField("email");
   const password = useField("password");
 
@@ -13,8 +13,8 @@ function LoginForm() {
       await submit();
       toast.success("Form submitted successfully!");
     } catch {
-      // Mark all fields as touched to show validation errors
-      touchAll();
+      // Validation errors are automatically displayed via auto-touched fields
+      toast.error("Please fix validation errors");
     }
   };
 
@@ -25,9 +25,7 @@ function LoginForm() {
         <input
           id="email"
           type="email"
-          value={email.field.value || ""}
-          onChange={(e) => email.helpers.setValue(e.target.value)}
-          onBlur={() => email.helpers.setTouched(true)}
+          {...email.inputProps}
           className={email.field.error && email.field.touched ? "error" : ""}
         />
         {email.field.error && email.field.touched && (
@@ -40,9 +38,7 @@ function LoginForm() {
         <input
           id="password"
           type="password"
-          value={password.field.value || ""}
-          onChange={(e) => password.helpers.setValue(e.target.value)}
-          onBlur={() => password.helpers.setTouched(true)}
+          {...password.inputProps}
           className={password.field.error && password.field.touched ? "error" : ""}
         />
         {password.field.error && password.field.touched && (
@@ -88,6 +84,27 @@ export default function BasicFormExample() {
             }
 
             return errors;
+          },
+          clearErrorsOnSubmit: true,
+          fieldValidators: {
+            email: {
+              validate: (value) => {
+                if (!value) return "Email is required";
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return "Invalid email format";
+                return undefined;
+              },
+              validateOnChange: true,
+              clearErrorOnChange: true,
+            },
+            password: {
+              validate: (value) => {
+                if (!value) return "Password is required";
+                if (value.length < 6) return "Password must be at least 6 characters";
+                return undefined;
+              },
+              validateOnChange: true,
+              clearErrorOnChange: true,
+            },
           },
           onSubmit: async (values) => {
             console.log("Login submitted:", values);

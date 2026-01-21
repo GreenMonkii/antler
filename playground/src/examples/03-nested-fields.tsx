@@ -3,7 +3,7 @@ import "@/styles/form.css";
 import { toast } from "sonner";
 
 function ProfileForm() {
-  const { submit, store, touchAll } = useForm();
+  const { submit, store } = useForm();
   const firstName = useField("user.profile.firstName");
   const lastName = useField("user.profile.lastName");
   const bio = useField("user.profile.bio");
@@ -17,8 +17,7 @@ function ProfileForm() {
       await submit();
       toast.success("Profile saved!");
     } catch {
-      // Mark all fields as touched to show validation errors
-      touchAll();
+      // Errors are automatically displayed - all fields touched on failed validation
     }
   };
 
@@ -29,13 +28,7 @@ function ProfileForm() {
         <div className="field-row">
           <div className="form-group">
             <label htmlFor="firstName">First Name</label>
-            <input
-              id="firstName"
-              type="text"
-              value={firstName.field.value || ""}
-              onChange={(e) => firstName.helpers.setValue(e.target.value)}
-              onBlur={() => firstName.helpers.setTouched(true)}
-            />
+            <input id="firstName" type="text" {...firstName.inputProps} />
             {firstName.field.error && firstName.field.touched && (
               <span className="error-message">{firstName.field.error}</span>
             )}
@@ -43,13 +36,7 @@ function ProfileForm() {
 
           <div className="form-group">
             <label htmlFor="lastName">Last Name</label>
-            <input
-              id="lastName"
-              type="text"
-              value={lastName.field.value || ""}
-              onChange={(e) => lastName.helpers.setValue(e.target.value)}
-              onBlur={() => lastName.helpers.setTouched(true)}
-            />
+            <input id="lastName" type="text" {...lastName.inputProps} />
             {lastName.field.error && lastName.field.touched && (
               <span className="error-message">{lastName.field.error}</span>
             )}
@@ -58,13 +45,7 @@ function ProfileForm() {
 
         <div className="form-group">
           <label htmlFor="bio">Bio</label>
-          <textarea
-            id="bio"
-            rows={4}
-            value={bio.field.value || ""}
-            onChange={(e) => bio.helpers.setValue(e.target.value)}
-            onBlur={() => bio.helpers.setTouched(true)}
-          />
+          <textarea id="bio" rows={4} {...bio.inputProps} />
           {bio.field.error && bio.field.touched && (
             <span className="error-message">{bio.field.error}</span>
           )}
@@ -73,13 +54,7 @@ function ProfileForm() {
         <h3>Address</h3>
         <div className="form-group">
           <label htmlFor="street">Street Address</label>
-          <input
-            id="street"
-            type="text"
-            value={street.field.value || ""}
-            onChange={(e) => street.helpers.setValue(e.target.value)}
-            onBlur={() => street.helpers.setTouched(true)}
-          />
+          <input id="street" type="text" {...street.inputProps} />
           {street.field.error && street.field.touched && (
             <span className="error-message">{street.field.error}</span>
           )}
@@ -88,13 +63,7 @@ function ProfileForm() {
         <div className="field-row">
           <div className="form-group">
             <label htmlFor="city">City</label>
-            <input
-              id="city"
-              type="text"
-              value={city.field.value || ""}
-              onChange={(e) => city.helpers.setValue(e.target.value)}
-              onBlur={() => city.helpers.setTouched(true)}
-            />
+            <input id="city" type="text" {...city.inputProps} />
             {city.field.error && city.field.touched && (
               <span className="error-message">{city.field.error}</span>
             )}
@@ -102,13 +71,7 @@ function ProfileForm() {
 
           <div className="form-group">
             <label htmlFor="zipCode">ZIP Code</label>
-            <input
-              id="zipCode"
-              type="text"
-              value={zipCode.field.value || ""}
-              onChange={(e) => zipCode.helpers.setValue(e.target.value)}
-              onBlur={() => zipCode.helpers.setTouched(true)}
-            />
+            <input id="zipCode" type="text" {...zipCode.inputProps} />
             {zipCode.field.error && zipCode.field.touched && (
               <span className="error-message">{zipCode.field.error}</span>
             )}

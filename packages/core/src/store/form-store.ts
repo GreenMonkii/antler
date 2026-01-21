@@ -20,6 +20,7 @@ import {
 } from "./types";
 import { getByPath, setByPath, getChangedPaths } from "../utils/path";
 import { SubscriptionManager } from "../utils/subscription";
+import { globalLogger } from "../utils/logger";
 import {
   pushArrayItem,
   removeArrayItem,
@@ -128,6 +129,13 @@ export class FormStore<TValues = any> implements IFormStore<TValues> {
       changedAt: now,
     });
 
+    // Clear error on change if configured
+    const validator = this.fieldValidators.get(path);
+    if (validator?.clearErrorOnChange) {
+      this.setError(path, undefined);
+      changedPaths.push(`errors.${path}`);
+    }
+
     // Update computed fields BEFORE notifying subscribers and collect affected paths
     const allUpdatedComputedFields = this.updateComputedFieldsRecursive(path);
 
@@ -159,11 +167,13 @@ export class FormStore<TValues = any> implements IFormStore<TValues> {
   setError(path: string, error: string | undefined): void {
     const newErrors = { ...this.state.errors };
 
-    if (error === undefined || error === "") {
+    // Handle null, undefined, and empty string as "no error"
+    if (error === undefined || error === "" || error === null) {
       delete newErrors[path];
-    } else {
+    } else if (typeof error === "string") {
       newErrors[path] = error;
     }
+    // Ignore non-string, non-null errors to handle invalid formats gracefully
 
     this.state = {
       ...this.state,
@@ -240,6 +250,12 @@ export class FormStore<TValues = any> implements IFormStore<TValues> {
   }
 
   reset(): void {
+    // Clear all pending debounce timers before reset
+    this.debounceTimers.forEach((timer) => {
+      clearTimeout(timer);
+    });
+    this.debounceTimers.clear();
+
     this.state = {
       values: this.deepClone(this.initialValues),
       errors: {},
@@ -256,6 +272,15 @@ export class FormStore<TValues = any> implements IFormStore<TValues> {
   }
 
   async submit(): Promise<void> {
+    // Clear errors before submit if configured
+    if (this.config.clearErrorsOnSubmit) {
+      this.state = {
+        ...this.state,
+        errors: {},
+      };
+      this.subscriptionManager.notify(this.state, ["errors"]);
+    }
+
     this.state = {
       ...this.state,
       isSubmitting: true,
@@ -266,6 +291,8 @@ export class FormStore<TValues = any> implements IFormStore<TValues> {
       const isValid = await this.validate();
 
       if (!isValid) {
+        // Automatically touch all fields so validation errors display
+        this.touchAll();
         throw new Error("Form validation failed");
       }
 
@@ -620,14 +647,23 @@ export class FormStore<TValues = any> implements IFormStore<TValues> {
 
     if (debounceMs === 0) {
       // No debounce - validate immediately
-      this.performFieldValidation(path).catch(() => {
-        // Silently ignore validation errors
+      this.performFieldValidation(path).catch((error) => {
+        globalLogger.error(`Field validation error for "${path}"`, {
+          error: error instanceof Error ? error.message : String(error),
+        });
       });
     } else {
       // Debounce validation
       const timer = setTimeout(async () => {
-        await this.performFieldValidation(path);
-        this.debounceTimers.delete(path);
+        try {
+          await this.performFieldValidation(path);
+        } catch (error) {
+          globalLogger.error(`Debounced field validation error for "${path}"`, {
+            error: error instanceof Error ? error.message : String(error),
+          });
+        } finally {
+          this.debounceTimers.delete(path);
+        }
       }, debounceMs);
 
       this.debounceTimers.set(path, timer);
@@ -641,8 +677,10 @@ export class FormStore<TValues = any> implements IFormStore<TValues> {
     const shouldValidate = validator.validateOnBlur ?? this.config.validateOnBlur ?? false;
     if (!shouldValidate) return;
 
-    this.performFieldValidation(path).catch(() => {
-      // Silently ignore validation errors
+    this.performFieldValidation(path).catch((error) => {
+      globalLogger.error(`Field validation error on blur for "${path}"`, {
+        error: error instanceof Error ? error.message : String(error),
+      });
     });
   }
 
@@ -655,7 +693,11 @@ export class FormStore<TValues = any> implements IFormStore<TValues> {
       const error = await validator.validate(value);
       this.setError(path, error);
     } catch (err) {
-      // Silently ignore validation errors
+      // Log the error but don't crash the form
+      // Validator errors should not break form functionality
+      globalLogger.error(`Validation function error for field "${path}"`, {
+        error: err instanceof Error ? err.message : String(err),
+      });
     }
   }
 

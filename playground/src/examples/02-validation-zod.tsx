@@ -16,7 +16,7 @@ const registrationSchema = z
   });
 
 function RegistrationForm() {
-  const { submit, touchAll } = useForm();
+  const { submit } = useForm();
   const username = useField("username");
   const email = useField("email");
   const password = useField("password");
@@ -28,8 +28,8 @@ function RegistrationForm() {
       await submit();
       toast.success("Registration successful!");
     } catch {
-      // Mark all fields as touched to show validation errors
-      touchAll();
+      // Validation errors are automatically displayed via auto-touched fields
+      toast.error("Please fix validation errors");
     }
   };
 
@@ -48,9 +48,7 @@ function RegistrationForm() {
           <input
             id={id}
             type={type}
-            value={field.field.value || ""}
-            onChange={(e) => field.helpers.setValue(e.target.value)}
-            onBlur={() => field.helpers.setTouched(true)}
+            {...field.inputProps}
             className={field.field.error && field.field.touched ? "error" : ""}
           />
           {field.field.error && field.field.touched && (

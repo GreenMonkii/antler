@@ -8,8 +8,6 @@ import AsyncValidation from "@/examples/07-async-validation";
 import FormErrors from "@/examples/08-form-errors";
 import FieldArrayHook from "@/examples/09-field-array-hook";
 import FieldValidation from "@/examples/10-field-validation";
-import { ConditionalFieldsExample } from "@/examples/11-conditional-fields";
-import { ComputedFieldsExample } from "@/examples/12-computed-fields";
 import "@/styles/app.css";
 import { useState } from "react";
 import { Toaster } from "sonner";
@@ -23,9 +21,7 @@ type ExampleKey =
   | "field"
   | "async"
   | "fieldarray"
-  | "fieldvalidation"
-  | "conditional"
-  | "computed";
+  | "fieldvalidation";
 
 const examples = {
   basic: { title: "01. Basic Form", component: BasicForm },
@@ -38,8 +34,6 @@ const examples = {
   errors: { title: "08. Form Errors", component: FormErrors },
   fieldarray: { title: "09. Field Array Hook", component: FieldArrayHook },
   fieldvalidation: { title: "10. Field Validation", component: FieldValidation },
-  conditional: { title: "11. Conditional Fields", component: ConditionalFieldsExample },
-  computed: { title: "12. Computed Fields", component: ComputedFieldsExample },
 };
 
 function App() {

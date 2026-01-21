@@ -73,6 +73,8 @@ export interface FieldValidator {
   validateOnChange?: boolean;
   validateOnBlur?: boolean;
   debounceMs?: number;
+  /** Clear field error when user types (onChange event) */
+  clearErrorOnChange?: boolean;
 }
 
 /**
@@ -153,6 +155,8 @@ export interface FormStoreConfig<TValues = any> {
   validateOnBlur?: boolean;
   /** Default debounce milliseconds for validateOnChange */
   debounceMs?: number;
+  /** Clear all field errors before submit (before validation) */
+  clearErrorsOnSubmit?: boolean;
   /** Called when form-level errors change */
   onFormErrorsChange?: (errors: FormError[]) => void;
   /** Conditional field configurations, keyed by field path */
@@ -170,7 +174,7 @@ export interface IFormStore<TValues = any> {
   subscribe(path: string, listener: PathListener<TValues>): Subscription;
   setValue(path: string, value: any): void;
   setError(path: string, error: string | undefined): void;
-  setTouched(path: string, touched: boolean): void;
+  setTouched(path: string, touched: boolean, touchType?: "blur" | "change"): void;
   setValues(values: Partial<TValues>): void;
   reset(): void;
   submit(): Promise<void>;

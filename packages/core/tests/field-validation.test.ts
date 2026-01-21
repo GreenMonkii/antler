@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { FormStore } from "../src/store/form-store";
 
 describe("Field-Level Validation", () => {
@@ -162,7 +162,7 @@ describe("Field-Level Validation", () => {
     it("should use field-level debounceMs over config default", async () => {
       vi.useFakeTimers();
 
-      const validator = vi.fn((value: string) => undefined);
+      const validator = vi.fn(() => undefined);
 
       const store = new FormStore({
         initialValues: { email: "" },
@@ -416,8 +416,8 @@ describe("Field-Level Validation", () => {
     it("should handle different debounce times per field", async () => {
       vi.useFakeTimers();
 
-      const emailValidator = vi.fn((value: string) => undefined);
-      const passwordValidator = vi.fn((value: string) => undefined);
+      const emailValidator = vi.fn(() => undefined);
+      const passwordValidator = vi.fn(() => undefined);
 
       const store = new FormStore({
         initialValues: { email: "", password: "" },
@@ -454,7 +454,7 @@ describe("Field-Level Validation", () => {
     it("should clear debounce timers on destroy", async () => {
       vi.useFakeTimers();
 
-      const validator = vi.fn((value: string) => undefined);
+      const validator = vi.fn(() => undefined);
 
       const store = new FormStore({
         initialValues: { email: "" },
@@ -487,7 +487,7 @@ describe("Field-Level Validation", () => {
         initialValues: { email: "" },
         fieldValidators: {
           email: {
-            validate: (value) => {
+            validate: () => {
               throw new Error("Validation failed");
             },
             validateOnChange: true,
@@ -511,7 +511,7 @@ describe("Field-Level Validation", () => {
         initialValues: { email: "" },
         fieldValidators: {
           email: {
-            validate: async (value) => {
+            validate: async () => {
               throw new Error("Async validation failed");
             },
             validateOnChange: true,

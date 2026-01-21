@@ -4,7 +4,7 @@ import { AntlerRoot, useField, useForm, useFormErrors } from "@antler/react";
 import { toast } from "sonner";
 
 function RegistrationFormWithFormErrors() {
-  const { submit, store, touchAll } = useForm();
+  const { submit, store } = useForm();
   const { hasFormErrors, getErrorsByType } = useFormErrors();
   const password = useField("password");
   const confirmPassword = useField("confirmPassword");
@@ -17,7 +17,7 @@ function RegistrationFormWithFormErrors() {
       await submit();
       toast.success("Registration successful!");
     } catch {
-      touchAll();
+      // Errors are automatically displayed - all fields touched on failed validation
       toast.error("Please fix all errors and try again");
     }
   };
@@ -78,9 +78,7 @@ function RegistrationFormWithFormErrors() {
         <input
           id="username"
           type="text"
-          value={username.field.value || ""}
-          onChange={(e) => username.helpers.setValue(e.target.value)}
-          onBlur={() => username.helpers.setTouched(true)}
+          {...username.inputProps}
           className={username.field.error && username.field.touched ? "error" : ""}
         />
         {username.field.error && username.field.touched && (
@@ -93,9 +91,7 @@ function RegistrationFormWithFormErrors() {
         <input
           id="email"
           type="email"
-          value={email.field.value || ""}
-          onChange={(e) => email.helpers.setValue(e.target.value)}
-          onBlur={() => email.helpers.setTouched(true)}
+          {...email.inputProps}
           className={email.field.error && email.field.touched ? "error" : ""}
         />
         {email.field.error && email.field.touched && (
@@ -109,9 +105,7 @@ function RegistrationFormWithFormErrors() {
           <input
             id="password"
             type="password"
-            value={password.field.value || ""}
-            onChange={(e) => password.helpers.setValue(e.target.value)}
-            onBlur={() => password.helpers.setTouched(true)}
+            {...password.inputProps}
             className={password.field.error && password.field.touched ? "error" : ""}
           />
           {password.field.error && password.field.touched && (
@@ -124,9 +118,7 @@ function RegistrationFormWithFormErrors() {
           <input
             id="confirmPassword"
             type="password"
-            value={confirmPassword.field.value || ""}
-            onChange={(e) => confirmPassword.helpers.setValue(e.target.value)}
-            onBlur={() => confirmPassword.helpers.setTouched(true)}
+            {...confirmPassword.inputProps}
             className={confirmPassword.field.error && confirmPassword.field.touched ? "error" : ""}
           />
           {confirmPassword.field.error && confirmPassword.field.touched && (
