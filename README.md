@@ -1,20 +1,25 @@
-# Antler 🦌
-
-[![CI](https://github.com/YOUR_USERNAME/antler/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_USERNAME/antler/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+# Antler
 
 A headless, framework-agnostic form engine with fine-grained reactivity and performance-first architecture.
 
+## [PRE-RELEASE] Not Yet Published
+
+Antler is currently in active development and has not been published to npm yet. This is a preview of the upcoming library.
+
 ## Features
 
-- 🎯 **Headless & Framework-Agnostic** - Core engine is pure TypeScript
-- ⚡ **Fine-Grained Subscriptions** - Components only re-render when their specific fields change
-- 🔄 **Path-Based Reactivity** - Subscribe to nested paths like `user.profile.email`
-- 📦 **Zero Dependencies** - Core package has no external dependencies
-- 🎨 **Framework Adapters** - Official React adapter with more coming
-- 🔒 **Type-Safe** - Full TypeScript support with type inference
-- 🧪 **Well-Tested** - Comprehensive test coverage (87 tests passing)
-- 🌳 **Standard Schema** - Compatible with Zod, Valibot, and other validators
+- [*] Headless & Framework-Agnostic - Core engine is pure TypeScript
+- [*] Fine-Grained Subscriptions - Components only re-render when their specific fields change
+- [*] Path-Based Reactivity - Subscribe to nested paths like `user.profile.email`
+- [*] Zero Dependencies - Core package has no external dependencies
+- [*] Framework Adapters - Official React adapter with more coming
+- [*] Type-Safe - Full TypeScript support with type inference
+- [*] Well-Tested - Comprehensive test coverage (286 tests passing)
+- [*] Standard Schema - Compatible with Zod, Valibot, and other validators
+- [*] Error Handling - Graceful error recovery with structured logging
+- [*] Dynamic Forms - Support for dynamic field registration without memory leaks
+- [*] Validation Control - Field-level and form-level validation with async support
+- [*] Error Clearing - Automatic error clearing on change or submit
 
 ## Packages
 
@@ -28,12 +33,21 @@ This monorepo contains:
 
 ### Installation
 
-```bash
-# Core package (framework-agnostic)
-pnpm add @antler/core
+Antler is not yet published to npm. To use it locally:
 
-# React adapter
-pnpm add @antler/react
+```bash
+# Clone the repository
+git clone https://github.com/GreenMonkii/antler.git
+cd antler
+
+# Install dependencies
+pnpm install
+
+# Build all packages
+pnpm build
+
+# Or use the link command to reinstall/rebuild fresh
+pnpm link
 ```
 
 ### Basic Usage (React)
@@ -42,23 +56,32 @@ pnpm add @antler/react
 import { AntlerRoot, useField } from "@antler/react";
 
 function LoginForm() {
+  const { submit } = useForm();
   const email = useField("email");
   const password = useField("password");
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    await submit();
+  };
+
   return (
-    <form>
+    <form onSubmit={handleSubmit}>
       <input
         type="email"
-        value={email.field.value}
-        onChange={(e) => email.helpers.setValue(e.target.value)}
+        {...email.inputProps}
       />
-      {email.field.error && <span>{email.field.error}</span>}
+      {email.field.error && email.field.touched && (
+        <span>{email.field.error}</span>
+      )}
 
       <input
         type="password"
-        value={password.field.value}
-        onChange={(e) => password.helpers.setValue(e.target.value)}
+        {...password.inputProps}
       />
+      {password.field.error && password.field.touched && (
+        <span>{password.field.error}</span>
+      )}
 
       <button type="submit">Login</button>
     </form>
@@ -70,12 +93,19 @@ function App() {
     <AntlerRoot
       config={{
         initialValues: { email: "", password: "" },
-        validate: (values) => {
-          const errors = {};
-          if (!values.email) errors.email = "Required";
-          if (!values.password) errors.password = "Required";
-          return errors;
+        fieldValidators: {
+          email: {
+            validate: (value) => !value ? "Email required" : undefined,
+            validateOnChange: true,
+            clearErrorOnChange: true,
+          },
+          password: {
+            validate: (value) => !value ? "Password required" : undefined,
+            validateOnChange: true,
+            clearErrorOnChange: true,
+          },
         },
+        clearErrorsOnSubmit: true,
         onSubmit: async (values) => {
           console.log("Submitted:", values);
         },
@@ -95,13 +125,16 @@ function App() {
 2. **Path-Based Subscriptions** - Subscribe to specific paths like `"user.email"` or `"todos[0].title"`
 3. **Fine-Grained Reactivity** - Only components subscribed to changed paths re-render
 4. **Framework Agnostic Core** - Pure TypeScript with no framework dependencies
+5. **Error Recovery** - Graceful handling of validation errors with structured logging
+6. **Dynamic Forms** - Support for dynamically registered fields without memory leaks
 
 ### Performance
 
-- ✅ Root component never re-renders on field changes
-- ✅ Only components subscribed to changed paths update
-- ✅ Efficient path matching and subscription management
-- ✅ Shallow equality checks prevent unnecessary updates
+- [*] Root component never re-renders on field changes
+- [*] Only components subscribed to changed paths update
+- [*] Efficient path matching and subscription management
+- [*] Shallow equality checks prevent unnecessary updates
+- [*] No memory leaks with dynamic field registration
 
 ## Development
 
@@ -117,11 +150,8 @@ function App() {
 git clone https://github.com/YOUR_USERNAME/antler.git
 cd antler
 
-# Install dependencies
-pnpm install
-
-# Build all packages
-pnpm build
+# Install dependencies and link workspace
+pnpm link
 
 # Run tests
 pnpm test
@@ -132,6 +162,9 @@ pnpm test:react
 
 # Start development mode (watch mode + playground)
 pnpm dev
+
+# Run playground only
+pnpm dev:playground
 ```
 
 ### Project Structure
@@ -142,19 +175,19 @@ antler/
 │   ├── core/           # Framework-agnostic form engine
 │   │   ├── src/
 │   │   │   ├── store/     # Form store implementation
-│   │   │   └── utils/     # Path utilities and subscriptions
-│   │   └── tests/         # Core tests (76 tests)
+│   │   │   └── utils/     # Path utilities, subscriptions, logger
+│   │   └── tests/         # Core tests (286 tests)
 │   │
 │   └── react/          # React adapter
 │       ├── src/
-│       │   ├── components/  # Field component
+│       │   ├── components/  # Field components
 │       │   ├── hooks/       # useField, useForm hooks
 │       │   └── context/     # AntlerRoot provider
-│       └── tests/           # React integration tests (11 tests)
+│       └── tests/           # React integration tests
 │
-├── playground/         # Demo application
-└── .github/
-    └── workflows/      # CI/CD workflows
+├── playground/         # Demo application with examples
+└── scripts/
+    └── link.sh         # Setup and linking script
 ```
 
 ### Running Tests
@@ -168,22 +201,48 @@ pnpm --filter @antler/core test -- --watch
 
 # Run with coverage
 pnpm test -- --coverage
+
+# Run specific test file
+pnpm --filter @antler/core test -- error-clearing.test.ts
 ```
 
-## Roadmap
+## Features & Status
 
-- [x] Core form store with path-based subscriptions
-- [x] React adapter with `useSyncExternalStore`
-- [x] Comprehensive test suite (87 tests)
-- [x] CI/CD pipeline
-- [ ] Standard Schema adapter (Zod, Valibot)
-- [ ] Demo playground application
-- [ ] Array field helpers
-- [ ] Field-level validation
-- [ ] Vue adapter
-- [ ] Svelte adapter
-- [ ] Performance benchmarks
-- [ ] Documentation site
+### Completed [*]
+
+- Core form store with path-based subscriptions
+- React adapter with `useSyncExternalStore`
+- Comprehensive test suite (286 tests)
+- Field-level validation with debouncing
+- Async validation support
+- Array field helpers (push, remove, insert, move, swap)
+- Conditional fields (visibleWhen, requiredWhen)
+- Computed fields with automatic updates
+- Form-level error management
+- Error recovery with graceful failure handling
+- Memory leak prevention in dynamic forms
+- Structured logging with Logger utility
+- Error clearing on change (clearErrorOnChange)
+- Error clearing on submit (clearErrorsOnSubmit)
+- Touched metadata tracking
+- Dirty state detection
+- Built-in field components (TextField, SelectField, etc.)
+
+### In Progress [~]
+
+- Performance benchmarking vs other form libraries
+- Additional validator adapters (Valibot, Joi, Yup)
+- Advanced form examples (multi-step, composition patterns)
+- Documentation site
+
+### Planned [-]
+
+- Vue adapter
+- Svelte adapter
+- Undo/Redo support
+- DevTools integration
+- Accessibility audit and improvements
+- Internationalization (i18n) support
 
 ## Contributing
 
@@ -195,13 +254,15 @@ Contributions are welcome! Please read our [contributing guidelines](CONTRIBUTIN
 2. Create a feature branch (`git checkout -b feature/amazing-feature`)
 3. Make your changes
 4. Run tests (`pnpm test`)
-5. Commit your changes (`git commit -m 'Add amazing feature'`)
-6. Push to the branch (`git push origin feature/amazing-feature`)
-7. Open a Pull Request
+5. Verify no TypeScript errors (`pnpm typecheck`)
+6. Run linter (`pnpm lint`)
+7. Commit your changes (`git commit -m 'Add amazing feature'`)
+8. Push to the branch (`git push origin feature/amazing-feature`)
+9. Open a Pull Request
 
 ## License
 
-MIT © [Your Name]
+MIT
 
 ## Acknowledgments
 
